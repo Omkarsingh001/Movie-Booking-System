@@ -19,5 +19,4 @@ public class MovieResponse {
     private LocalDate releaseDate;
     private String posterUrl;
 
-
 }

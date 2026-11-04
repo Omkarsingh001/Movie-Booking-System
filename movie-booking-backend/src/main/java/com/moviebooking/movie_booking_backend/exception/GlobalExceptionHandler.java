@@ -1,5 +1,6 @@
 package com.moviebooking.movie_booking_backend.exception;
 
+import jakarta.websocket.OnClose;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -34,5 +35,22 @@ public class GlobalExceptionHandler {
                 body.put("status",400);
                 body.put("errors",fieldErrors);
                 return ResponseEntity.badRequest().body(body);
+    }
+
+    @ExceptionHandler(ConflictException.class)
+    public ResponseEntity<Map<String,Object>> handleConflict(ConflictException ex){
+        return buildResponse(HttpStatus.CONFLICT,ex.getMessage());
+    }
+    @ExceptionHandler(BadRequestException.class)
+    public ResponseEntity<Map<String,Object>> handleBadRequest(BadRequestException ex){
+        return buildResponse(HttpStatus.BAD_REQUEST,ex.getMessage());
+    }
+
+    private ResponseEntity<Map<String,Object>> buildResponse(HttpStatus status,String message){
+        Map<String, Object> body =new HashMap<>();
+        body.put("timestamp",LocalDateTime.now());
+        body.put("status",status.value());
+        body.put("error",message);
+        return ResponseEntity.status(status).body(body);
     }
 }

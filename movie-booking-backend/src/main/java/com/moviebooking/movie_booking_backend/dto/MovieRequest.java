@@ -35,5 +35,4 @@ public class MovieRequest {
     private LocalDate releaseDate;
 
     private String posterUrl;
-
 }

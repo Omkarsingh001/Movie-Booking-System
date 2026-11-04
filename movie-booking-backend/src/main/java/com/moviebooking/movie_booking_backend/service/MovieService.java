@@ -14,8 +14,4 @@ public interface MovieService {
     MovieResponse updateMovie(Long id, MovieRequest request);
 
     void deleteMovie(Long id);
-
-
-
-
 }
