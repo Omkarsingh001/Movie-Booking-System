@@ -12,7 +12,7 @@ import com.moviebooking.movie_booking_backend.exception.ConflictException;
 import com.moviebooking.movie_booking_backend.exception.ResourceNotFoundException;
 import com.moviebooking.movie_booking_backend.repository.MovieRepository;
 import com.moviebooking.movie_booking_backend.repository.ScreenRepository;
-import com.moviebooking.movie_booking_backend.repository.SeatRespository;
+import com.moviebooking.movie_booking_backend.repository.SeatRepository;
 import com.moviebooking.movie_booking_backend.repository.ShowRepository;
 import com.moviebooking.movie_booking_backend.service.ShowService;
 import org.springframework.transaction.annotation.Transactional;
@@ -33,7 +33,7 @@ public class ShowServiceImpl implements ShowService {
     private final ShowRepository showRepository;
     private final MovieRepository movieRepository;
     private final ScreenRepository screenRepository;
-    private final SeatRespository seatRepository;
+    private final SeatRepository seatRepository;
     @Override
     @Transactional
     public ShowResponse createShow(ShowRequest request) {

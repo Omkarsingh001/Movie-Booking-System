@@ -8,7 +8,7 @@ import com.moviebooking.movie_booking_backend.exception.ConflictException;
 import com.moviebooking.movie_booking_backend.exception.ResourceNotFoundException;
 import com.moviebooking.movie_booking_backend.repository.CinemaRepository;
 import com.moviebooking.movie_booking_backend.repository.ScreenRepository;
-import com.moviebooking.movie_booking_backend.repository.SeatRespository;
+import com.moviebooking.movie_booking_backend.repository.SeatRepository;
 import com.moviebooking.movie_booking_backend.service.ScreenService;
 import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -22,7 +22,7 @@ public class ScreenServiceImpl implements ScreenService {
 
     private final ScreenRepository screenRepository;
     private final CinemaRepository cinemaRepository;
-    private final SeatRespository seatRespository;
+    private final SeatRepository seatRepository;
 
     @Override
     @Transactional
@@ -70,7 +70,7 @@ public class ScreenServiceImpl implements ScreenService {
                 screen.getName(),
                 screen.getCinema().getId(),
                 screen.getCinema().getName(),
-                seatRespository.countByScreenId(screen.getId())
+                seatRepository.countByScreenId(screen.getId())
         );
     }
 }

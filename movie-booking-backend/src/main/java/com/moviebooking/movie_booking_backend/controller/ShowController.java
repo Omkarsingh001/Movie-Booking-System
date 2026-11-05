@@ -2,6 +2,8 @@ package com.moviebooking.movie_booking_backend.controller;
 
 import com.moviebooking.movie_booking_backend.dto.ShowRequest;
 import com.moviebooking.movie_booking_backend.dto.ShowResponse;
+import com.moviebooking.movie_booking_backend.dto.ShowSeatResponse;
+import com.moviebooking.movie_booking_backend.service.SeatService;
 import com.moviebooking.movie_booking_backend.service.ShowService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -19,6 +21,7 @@ import java.util.List;
 public class ShowController {
 
     private final ShowService showService;
+    private final SeatService seatService;
 
     @PostMapping("/admin/shows")
     public ResponseEntity<ShowResponse> createShow(@Valid @RequestBody ShowRequest request) {
@@ -42,5 +45,9 @@ public class ShowController {
     @GetMapping("/shows/{id}")
     public ResponseEntity<ShowResponse> getShow(@PathVariable Long id) {
         return ResponseEntity.ok(showService.getShowById(id));
+    }
+    @GetMapping("/shows/{id}/seats")
+    public ResponseEntity<List<ShowSeatResponse>> getShowSeats(@PathVariable Long id) {
+        return ResponseEntity.ok(seatService.getSeatsForShow(id));
     }
 }

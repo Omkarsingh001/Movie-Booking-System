@@ -7,7 +7,7 @@ import org.springframework.stereotype.Repository;
 import java.util.List;
 
 @Repository
-public interface SeatRespository extends JpaRepository<Seat,Long> {
+public interface SeatRepository extends JpaRepository<Seat,Long> {
     List<Seat> findByScreenIdOrderByRowLabelAscSeatNumberAsc(Long screenId);
     boolean existsByScreenId(Long screenId);
     long countByScreenId(Long screenId);
