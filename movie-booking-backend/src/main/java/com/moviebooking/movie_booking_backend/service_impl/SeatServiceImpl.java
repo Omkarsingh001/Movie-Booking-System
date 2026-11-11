@@ -8,16 +8,21 @@ import com.moviebooking.movie_booking_backend.entity.*;
 import com.moviebooking.movie_booking_backend.exception.BadRequestException;
 import com.moviebooking.movie_booking_backend.exception.ConflictException;
 import com.moviebooking.movie_booking_backend.exception.ResourceNotFoundException;
+import com.moviebooking.movie_booking_backend.repository.BookingSeatRepository;
 import com.moviebooking.movie_booking_backend.repository.ScreenRepository;
 import com.moviebooking.movie_booking_backend.repository.SeatRepository;
 import com.moviebooking.movie_booking_backend.repository.ShowRepository;
+import com.moviebooking.movie_booking_backend.service.PriceCalculator;
 import com.moviebooking.movie_booking_backend.service.SeatService;
 import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Service
 @RequiredArgsConstructor
@@ -26,8 +31,12 @@ public class SeatServiceImpl implements SeatService {
     private final SeatRepository seatRepository;
     private final ScreenRepository screenRepository;
     private final ShowRepository showRepository;
+    private final BookingSeatRepository bookingSeatRepository;
+    private final  PriceCalculator priceCalculator;
 
-    @Override    @Transactional    public List<SeatResponse> generateSeats(Long screenId, SeatLayoutRequest request){
+    @Override
+    @Transactional
+    public List<SeatResponse> generateSeats(Long screenId, SeatLayoutRequest request){
         Screen screen = screenRepository.findById(screenId)
                 .orElseThrow(() -> new ResourceNotFoundException("Screen not found with id:"+screenId));
 
@@ -58,24 +67,40 @@ public class SeatServiceImpl implements SeatService {
         return seatRepository.saveAll(seats).stream().map(this::mapToResponse).toList();
     }
 
-    @Override    @Transactional(readOnly = true)
+    @Override
+    @Transactional(readOnly = true)
     public List<ShowSeatResponse> getSeatsForShow(Long showId) {
         Show show = showRepository.findById(showId)
                 .orElseThrow(() -> new ResourceNotFoundException("Show not found with id: " + showId));
 
-        Long screenId = show.getScreen().getId();
+        LocalDateTime now = LocalDateTime.now();
 
-        return seatRepository.findByScreenIdOrderByRowLabelAscSeatNumberAsc(screenId)
+
+        Map<Long, SeatStatus> statusBySeat = new HashMap<>();
+        for (BookingSeat bs : bookingSeatRepository.findActiveByShowId(showId)) {
+            Booking booking = bs.getBooking();
+            if (booking.getStatus() == BookingStatus.CONFIRMED) {
+                statusBySeat.put(bs.getSeat().getId(), SeatStatus.BOOKED);
+            } else if (booking.getStatus() == BookingStatus.PENDING
+                    && booking.getHoldExpiresAt().isAfter(now)) {
+                statusBySeat.put(bs.getSeat().getId(), SeatStatus.HELD);
+            }
+
+        }
+
+        return seatRepository.findByScreenIdOrderByRowLabelAscSeatNumberAsc(show.getScreen().getId())
                 .stream()
                 .map(seat -> new ShowSeatResponse(
                         seat.getId(),
                         seat.getRowLabel(),
                         seat.getSeatNumber(),
                         seat.getSeatType(),
-                        SeatStatus.AVAILABLE))
+                        statusBySeat.getOrDefault(seat.getId(), SeatStatus.AVAILABLE),
+                        priceCalculator.seatPrice(show.getPrice(), seat.getSeatType())))
                 .toList();
     }
-    @Override    @Transactional(readOnly = true)
+    @Override
+    @Transactional(readOnly = true)
     public List<SeatResponse> getSeatsByScreen(Long screenId){
         if(!screenRepository.existsById(screenId)){
             throw new ResourceNotFoundException("Screen not found with id: "+ screenId);
@@ -86,5 +111,6 @@ public class SeatServiceImpl implements SeatService {
     private SeatResponse mapToResponse(Seat seat){
         return new SeatResponse(seat.getId(),seat.getRowLabel(),seat.getSeatNumber(),seat.getSeatType());
     }
+
 
 }

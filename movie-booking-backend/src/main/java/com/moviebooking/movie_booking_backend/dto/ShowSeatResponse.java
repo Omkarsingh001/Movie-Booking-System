@@ -6,6 +6,8 @@ import com.moviebooking.movie_booking_backend.entity.SeatType;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 
+import java.math.BigDecimal;
+
 @Getter
 @AllArgsConstructor
 public class ShowSeatResponse {
@@ -15,4 +17,5 @@ public class ShowSeatResponse {
     private Integer seatNumber;
     private SeatType seatType;
     private SeatStatus status;
+    private BigDecimal price;
 }
