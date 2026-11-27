@@ -1,5 +1,6 @@
 package com.moviebooking.movie_booking_backend.service;
 
+import com.moviebooking.movie_booking_backend.dto.PageResponse;
 import com.moviebooking.movie_booking_backend.dto.ShowRequest;
 import com.moviebooking.movie_booking_backend.dto.ShowResponse;
 
@@ -12,4 +13,6 @@ public interface ShowService {
     ShowResponse getShowById(Long id);
     List<ShowResponse> searchShows(Long movieId, String city, LocalDate date);
     void deleteShow(Long id);
+
+    PageResponse<ShowResponse> searchAdminShows(boolean upcomingOnly, String search, int page, int size);
 }

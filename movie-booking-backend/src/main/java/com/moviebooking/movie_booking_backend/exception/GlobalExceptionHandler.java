@@ -42,7 +42,8 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<Map<String, Object>> handleDataIntegrity(DataIntegrityViolationException ex) {
-        return buildResponse(HttpStatus.CONFLICT, "This request conflicts with existing data");
+        return buildResponse(HttpStatus.CONFLICT,
+                "This record is still used by other data (such as shows or bookings), or it duplicates an existing record.");
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)

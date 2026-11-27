@@ -1,6 +1,7 @@
 package com.moviebooking.movie_booking_backend.service_impl;
 
 
+import com.moviebooking.movie_booking_backend.dto.PageResponse;
 import com.moviebooking.movie_booking_backend.dto.ShowRequest;
 import com.moviebooking.movie_booking_backend.dto.ShowResponse;
 import com.moviebooking.movie_booking_backend.entity.Cinema;
@@ -10,11 +11,11 @@ import com.moviebooking.movie_booking_backend.entity.Show;
 import com.moviebooking.movie_booking_backend.exception.BadRequestException;
 import com.moviebooking.movie_booking_backend.exception.ConflictException;
 import com.moviebooking.movie_booking_backend.exception.ResourceNotFoundException;
-import com.moviebooking.movie_booking_backend.repository.MovieRepository;
-import com.moviebooking.movie_booking_backend.repository.ScreenRepository;
-import com.moviebooking.movie_booking_backend.repository.SeatRepository;
-import com.moviebooking.movie_booking_backend.repository.ShowRepository;
+import com.moviebooking.movie_booking_backend.repository.*;
 import com.moviebooking.movie_booking_backend.service.ShowService;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -34,6 +35,7 @@ public class ShowServiceImpl implements ShowService {
     private final MovieRepository movieRepository;
     private final ScreenRepository screenRepository;
     private final SeatRepository seatRepository;
+    private final BookingRepository bookingRepository;
     @Override
     @Transactional
     public ShowResponse createShow(ShowRequest request) {
@@ -68,6 +70,15 @@ public class ShowServiceImpl implements ShowService {
     public ShowResponse getShowById(Long id) {
         return mapToResponse(findShowOrThrow(id));
     }
+    @Override
+    @Transactional(readOnly = true)
+    public PageResponse<ShowResponse> searchAdminShows(boolean upcomingOnly, String search, int page, int size) {
+        LocalDateTime from = upcomingOnly ? LocalDateTime.now() : LocalDateTime.of(2000, 1, 1, 0, 0);
+        Sort sort = upcomingOnly ? Sort.by("startTime").ascending() : Sort.by("startTime").descending();
+        Pageable pageable = PageRequest.of(Math.max(page, 0), Math.min(Math.max(size, 1), 50), sort);
+
+        return PageResponse.from(showRepository.searchShows(from, search.trim(), pageable).map(this::mapToResponse));
+    }
 
     @Override
     @Transactional(readOnly = true)
@@ -91,7 +102,11 @@ public class ShowServiceImpl implements ShowService {
     @Override
     @Transactional
     public void deleteShow(Long id) {
-        showRepository.delete(findShowOrThrow(id));
+        Show show = findShowOrThrow(id);
+        if (bookingRepository.existsByShowId(id)) {
+            throw new ConflictException("This show already has bookings and cannot be deleted");
+        }
+        showRepository.delete(show);
     }
 
     private Show findShowOrThrow(Long id) {
