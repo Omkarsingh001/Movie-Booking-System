@@ -1,6 +1,7 @@
 package com.moviebooking.movie_booking_backend.exception;
 
 import jakarta.websocket.OnClose;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -9,12 +10,14 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
 
 import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 
+@Slf4j
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
@@ -53,6 +56,17 @@ public class GlobalExceptionHandler {
         body.put("status", 400);
         body.put("errors", fieldErrors);
         return ResponseEntity.badRequest().body(body);
+    }
+
+    @ExceptionHandler(PaymentGatewayException.class)
+    public ResponseEntity<Map<String,Object>> handlePaymentGateway(PaymentGatewayException ex) {
+        log.error("Payment gateway problem: {}",ex.getMessage(),ex);
+        return buildResponse(HttpStatus.BAD_GATEWAY,"The payment service had a problem.Please try again.");
+        }
+
+    @ExceptionHandler(ObjectOptimisticLockingFailureException.class)
+    public ResponseEntity<Map<String,Object>> handleOptimisticLock(ObjectOptimisticLockingFailureException ex){
+        return buildResponse(HttpStatus.CONFLICT,"This booking was just update by another request.Please try again.");
     }
 
     private ResponseEntity<Map<String, Object>> buildResponse(HttpStatus status, String message) {

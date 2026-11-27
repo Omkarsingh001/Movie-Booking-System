@@ -50,4 +50,7 @@ public class Booking {
 
     @Column(name = "total_amount", nullable = false, precision = 10,scale = 2)
     private BigDecimal totalAmount;
+
+    @Version
+    private Long version;
 }

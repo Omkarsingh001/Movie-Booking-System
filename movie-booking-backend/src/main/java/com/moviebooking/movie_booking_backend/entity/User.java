@@ -1,5 +1,5 @@
-package com.moviebooking.movie_booking_backend.entity;
 
+package com.moviebooking.movie_booking_backend.entity;
 
 import jakarta.persistence.*;
 import lombok.Getter;

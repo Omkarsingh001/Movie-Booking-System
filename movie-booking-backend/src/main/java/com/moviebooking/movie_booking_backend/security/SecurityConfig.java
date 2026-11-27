@@ -43,6 +43,7 @@ public class SecurityConfig {
                                 "/api/screens/**", "/api/shows/**").permitAll()
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
                         .requestMatchers("/api/movies/**", "/api/cinemas/**", "/api/screens/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.POST,"/api/payments/webhook").permitAll()
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(oauth2 -> oauth2
                         .jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter())));

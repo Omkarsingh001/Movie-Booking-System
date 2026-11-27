@@ -12,6 +12,8 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/api/bookings")
 @RequiredArgsConstructor
@@ -31,6 +33,19 @@ public class BookingController {
                                                       @AuthenticationPrincipal Jwt jwt){
         Long userId = Long.valueOf(jwt.getSubject());
         return ResponseEntity.ok(bookingService.getBooking(id,userId));
+    }
+
+    @GetMapping("/my")
+    public ResponseEntity<List<BookingResponse>> myBookings(@AuthenticationPrincipal Jwt jwt) {
+        Long userId = Long.valueOf(jwt.getSubject());
+        return ResponseEntity.ok(bookingService.getMyBookings(userId));
+    }
+
+    @PostMapping("/{id}/cancel")
+    public ResponseEntity<BookingResponse> cancelBooking(@PathVariable Long id,
+                                                         @AuthenticationPrincipal Jwt jwt) {
+        Long userId = Long.valueOf(jwt.getSubject());
+        return ResponseEntity.ok(bookingService.cancelBooking(id, userId));
     }
 
     @DeleteMapping("/holds/{id}")
