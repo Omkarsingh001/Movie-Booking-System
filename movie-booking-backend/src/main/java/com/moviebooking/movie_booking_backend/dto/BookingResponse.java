@@ -1,9 +1,9 @@
-package com.moviebooking.movie_booking_backend.dto;
 
+package com.moviebooking.movie_booking_backend.dto;
 
 import com.moviebooking.movie_booking_backend.entity.BookingStatus;
 import com.moviebooking.movie_booking_backend.entity.PaymentStatus;
-import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Getter;
 
 import java.math.BigDecimal;
@@ -11,7 +11,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 @Getter
-@AllArgsConstructor
+@Builder
 public class BookingResponse {
 
     private Long id;
@@ -26,10 +26,8 @@ public class BookingResponse {
     private LocalDateTime holdExpiresAt;
     private long secondsRemaining;
     private LocalDateTime createdAt;
+    private String screenName;
     private boolean cancellable;
     private PaymentStatus paymentStatus;
     private BigDecimal refundedAmount;
-
-    public BookingResponse(Long id, String reference, BookingStatus status, Long id1, String title, String name, String name1, LocalDateTime startTime, List<BookingSeatResponse> seatResponses, BigDecimal totalAmount, LocalDateTime holdExpiresAt, long secondsRemaining, LocalDateTime createdAt, boolean cancellable, PaymentStatus paymentStatus, BigDecimal refunded) {
-    }
 }

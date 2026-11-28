@@ -56,7 +56,7 @@ class SignatureVerifierTest {
     @Test
     void rejectsEverythingWhenTheSecretIsNotConfigured() throws Exception {
         ReflectionTestUtils.setField(verifier, "keySecret", "");
-        String signature = hmac("order_1|pay_1", "");
+        String signature = hmac("order_1|pay_1", KEY_SECRET);   // a signature made with a real key
         assertThat(verifier.isValidPaymentSignature("order_1", "pay_1", signature)).isFalse();
     }
 
