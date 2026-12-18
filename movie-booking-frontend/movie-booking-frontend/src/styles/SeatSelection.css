@@ -1,0 +1,130 @@
+.seat-header h1 {
+  font-size: 1.8rem;
+  margin-bottom: 4px;
+}
+
+.seat-header p,
+.muted {
+  color: var(--muted);
+}
+
+.screen-bar {
+  width: min(70%, 520px);
+  height: 40px;
+  margin: 36px auto 8px;
+  border-top: 4px solid var(--accent);
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+  box-shadow: 0 -14px 30px rgba(255, 77, 90, 0.25);
+}
+
+.screen-label {
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.75rem;
+  letter-spacing: 0.3em;
+  margin-bottom: 32px;
+}
+
+.seat-map {
+  overflow-x: auto;
+  padding-bottom: 12px;
+}
+
+.seat-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: max-content;
+  margin: 0 auto 8px;
+}
+
+.row-label {
+  width: 22px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.seat {
+  width: 30px;
+  height: 30px;
+  border-radius: 6px 6px 3px 3px;
+  border: 1px solid #3ecf8e;
+  background: transparent;
+  color: #3ecf8e;
+  font-family: inherit;
+  font-size: 0.65rem;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.seat.premium {
+  border-color: #f5b942;
+  color: #f5b942;
+}
+
+.seat:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.seat.selected {
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  border-color: transparent;
+  color: #fff;
+}
+
+.seat.booked,
+.seat.held {
+  background: var(--surface-2);
+  border-color: var(--border);
+  color: #555;
+  cursor: not-allowed;
+}
+
+.legend {
+  display: flex;
+  gap: 22px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin: 28px 0 90px;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.legend .seat {
+  width: 18px;
+  height: 18px;
+  pointer-events: none;
+}
+
+.summary-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 14px 40px;
+  background: rgba(11, 13, 20, 0.92);
+  backdrop-filter: blur(12px);
+  border-top: 1px solid var(--border);
+}
+
+.summary-bar .btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.seat-message {
+  color: var(--accent);
+  font-size: 0.85rem;
+}
