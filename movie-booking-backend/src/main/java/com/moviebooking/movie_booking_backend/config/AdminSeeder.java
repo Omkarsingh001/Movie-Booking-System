@@ -1,3 +1,4 @@
+
 package com.moviebooking.movie_booking_backend.config;
 
 import com.moviebooking.movie_booking_backend.entity.Role;
@@ -24,16 +25,37 @@ public class AdminSeeder implements CommandLineRunner {
 
     @Override
     public void run(String... args) {
+
         String email = adminEmail.trim().toLowerCase();
-        if (userRepository.existsByEmail(email)) {
-            return;
+
+        if (adminPassword == null || adminPassword.isBlank()) {
+            throw new IllegalStateException(
+                    "ADMIN_PASSWORD is not configured"
+            );
         }
 
-        User admin = new User();
-        admin.setFullName("Administrator");
-        admin.setEmail(email);
-        admin.setPasswordHash(passwordEncoder.encode(adminPassword));
+        User admin = userRepository.findByEmail(email)
+                .orElseGet(() -> {
+                    User newAdmin = new User();
+                    newAdmin.setFullName("Administrator");
+                    newAdmin.setEmail(email);
+                    return newAdmin;
+                });
+
+        // Synchronize the password with the Render environment variable
+        if (admin.getPasswordHash() == null ||
+                !passwordEncoder.matches(
+                        adminPassword,
+                        admin.getPasswordHash()
+                )) {
+
+            admin.setPasswordHash(
+                    passwordEncoder.encode(adminPassword)
+            );
+        }
+
         admin.setRole(Role.ADMIN);
+
         userRepository.save(admin);
     }
 }

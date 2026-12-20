@@ -1,6 +1,6 @@
 
 # ---------- stage 1: build the jar ----------
-FROM maven:3.9-eclipse-temurin-21 AS build
+FROM maven:3.9-eclipse-temurin-25 AS build
 
 WORKDIR /build
 
@@ -13,7 +13,7 @@ COPY src ./src
 RUN mvn -B -q package -DskipTests
 
 # ---------- stage 2: a small image that only runs it ----------
-FROM eclipse-temurin:21-jre
+FROM eclipse-temurin:25-jre
 
 RUN useradd --system --create-home appuser
 
